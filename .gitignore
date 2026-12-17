@@ -1,0 +1,39 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+supabase/functions/.env
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/android/local.properties
+**/android/.gradle/
+**/ios/Pods/
+**/ios/.symlinks/
+**/macos/Pods/
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+*.iml
+
+# Test / coverage
+coverage/
+test/failures/
+
+# Logs
+*.log
+
+assets/NOTICES
+README.md

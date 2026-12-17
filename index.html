@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="">
+  <meta name="theme-color" content="#0B0B0D">
+
+  <!-- iOS/PWA meta tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="App">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-180.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Carregando…</title>
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    // Preenchido por scripts/build-web.sh com APP_NAME, APP_TAGLINE e
+    // BRAND_PRIMARY_COLOR do dart_defines do flavor. Sem o script, mantém um
+    // splash neutro sem exibir a marca padrão.
+    window.__barberproWebBranding = {"name": "Barbearia Nosso Estilo", "shortName": "Nosso Estilo", "tagline": "Agende seu horário", "description": "Barbearia Nosso Estilo — Agende seu horário", "initial": "N", "primary": "#8A5A2B", "primaryLight": "#B39475", "primaryDark": "#5A3A1C", "onPrimary": "#FFFFFF"};
+    (function () {
+      var branding = window.__barberproWebBranding;
+      if (!branding || !branding.name) return;
+      document.title = branding.name;
+      var meta = document.querySelector('meta[name="description"]');
+      if (meta && branding.description) {
+        meta.setAttribute('content', branding.description);
+      }
+      var apple = document.querySelector(
+        'meta[name="apple-mobile-web-app-title"]'
+      );
+      if (apple) apple.setAttribute('content', branding.name);
+      var root = document.documentElement;
+      if (branding.primary) {
+        root.style.setProperty('--brand-primary', branding.primary);
+        root.style.setProperty(
+          '--brand-primary-light',
+          branding.primaryLight || branding.primary
+        );
+        root.style.setProperty(
+          '--brand-primary-dark',
+          branding.primaryDark || branding.primary
+        );
+        root.style.setProperty(
+          '--brand-on-primary',
+          branding.onPrimary || '#FFFFFF'
+        );
+      }
+    })();
+  </script>
+
+  <script>
+    // Captura o evento de instalação do PWA antes de o Flutter terminar de
+    // carregar e expõe uma ponte simples para o banner de instalação em Dart.
+    (function () {
+      var deferredPrompt = null;
+      var installed = false;
+      var listeners = [];
+
+      function isStandalone() {
+        try {
+          return window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function canInstall() {
+        return !!deferredPrompt && !installed && !isStandalone();
+      }
+
+      function notify() {
+        for (var i = 0; i < listeners.length; i++) {
+          try {
+            listeners[i]();
+          } catch (error) {
+            // Ignora erros de um listener isolado.
+          }
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        // Guarda o evento para o botão "Instalar" e evita o mini-infobar
+        // padrão do Chrome, que não segue o visual do app.
+        event.preventDefault();
+        deferredPrompt = event;
+        notify();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        installed = true;
+        deferredPrompt = null;
+        notify();
+      });
+
+      window.__barberproPwa = {
+        canInstall: canInstall,
+        isInstalled: function () {
+          return installed || isStandalone();
+        },
+        subscribe: function (callback) {
+          listeners.push(callback);
+          setTimeout(function () {
+            try {
+              callback();
+            } catch (error) {
+              // Ignora erro ao avisar o estado inicial.
+            }
+          }, 0);
+        },
+        install: function () {
+          if (!deferredPrompt) return Promise.resolve('unavailable');
+          var promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          try {
+            promptEvent.prompt();
+          } catch (error) {
+            notify();
+            return Promise.resolve('error');
+          }
+          return Promise.resolve(promptEvent.userChoice)
+            .then(function (choice) {
+              var outcome = choice && choice.outcome
+                ? choice.outcome
+                : 'dismissed';
+              if (outcome === 'accepted') installed = true;
+              notify();
+              return outcome;
+            })
+            .catch(function () {
+              notify();
+              return 'dismissed';
+            });
+        }
+      };
+    })();
+  </script>
+
+  <style>
+    :root {
+      --brand-primary: #8A5A2B;
+      --brand-primary-light: #B98A5C;
+      --brand-primary-dark: #5E3B1C;
+      --brand-on-primary: #FFFFFF;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0B0B0D;
+      color-scheme: dark;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 50% 35%, #1A1611 0%, #0B0B0D 62%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-align: center;
+      z-index: 9999;
+    }
+
+    .splash-mark {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(
+        135deg,
+        var(--brand-primary-light) 0%,
+        var(--brand-primary) 55%,
+        var(--brand-primary-dark) 100%
+      );
+      color: var(--brand-on-primary);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .splash-title {
+      margin-top: 6px;
+      color: #F5F1E8;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .splash-subtitle {
+      color: #A9A59B;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .splash-spinner {
+      width: 26px;
+      height: 26px;
+      margin-top: 14px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--brand-primary-light);
+      border-radius: 50%;
+      animation: splash-spin 0.9s linear infinite;
+    }
+
+    @keyframes splash-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-spinner { animation-duration: 2.4s; }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" role="status" aria-live="polite" aria-label="Carregando">
+    <div class="splash-mark" id="splash-mark" aria-hidden="true"></div>
+    <div class="splash-title" id="splash-title">Carregando…</div>
+    <div class="splash-subtitle" id="splash-subtitle"></div>
+    <div class="splash-spinner" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    (function () {
+      var branding = window.__barberproWebBranding;
+      if (branding && branding.name) {
+        var splash = document.getElementById('splash');
+        var mark = document.getElementById('splash-mark');
+        var title = document.getElementById('splash-title');
+        var subtitle = document.getElementById('splash-subtitle');
+        if (splash) splash.setAttribute('aria-label', 'Carregando ' + branding.name);
+        if (mark) {
+          mark.textContent = branding.initial || branding.name.charAt(0).toUpperCase();
+        }
+        if (title) title.textContent = branding.name;
+        if (subtitle) {
+          subtitle.textContent = branding.tagline || '';
+          subtitle.style.display = branding.tagline ? '' : 'none';
+        }
+      }
+
+      window.addEventListener('flutter-first-frame', function () {
+        var splash = document.getElementById('splash');
+        if (splash) splash.remove();
+      });
+    })();
+  </script>
+
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
